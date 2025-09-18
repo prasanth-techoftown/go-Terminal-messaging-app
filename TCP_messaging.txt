@@ -1,0 +1,99 @@
+// package main
+
+// import (
+// 	"bufio"
+// 	"flag"
+// 	"fmt"
+// 	"net"
+// 	"os"
+// 	"strings"
+// )
+
+// func main() {
+// 	port := flag.String("port", "8888", "Port to listen on")
+// 	flag.Parse()
+
+// 	// Start the server first
+// 	go startServer(*port)
+
+// 	// Ask user whether to connect
+// 	reader := bufio.NewReader(os.Stdin)
+// 	fmt.Println("Do you want to connect to another user? (yes/no)")
+// 	answer, _ := reader.ReadString('\n')
+// 	answer = strings.TrimSpace(answer)
+
+// 	if answer == "yes" {
+// 		fmt.Print("Enter target IP (e.g., 192.168.1.5): ")
+// 		ip, _ := reader.ReadString('\n')
+// 		ip = strings.TrimSpace(ip)
+
+// 		fmt.Print("Enter target port (e.g., 8888): ")
+// 		targetPort, _ := reader.ReadString('\n')
+// 		targetPort = strings.TrimSpace(targetPort)
+
+// 		startClient(ip, targetPort)
+// 	} else {
+// 		fmt.Println("Waiting for incoming connection...")
+// 		select {}
+// 	}
+// }
+
+// func startServer(port string) {
+// 	addr := ":" + port
+// 	ln, err := net.Listen("tcp", addr)
+// 	if err != nil {
+// 		fmt.Println("Error starting server:", err)
+// 		return
+// 	}
+// 	defer ln.Close()
+
+// 	fmt.Println("Server listening on port", port)
+
+// 	conn, err := ln.Accept()
+// 	if err != nil {
+// 		fmt.Println("Error accepting connection:", err)
+// 		return
+// 	}
+// 	fmt.Println("Connection established with", conn.RemoteAddr())
+
+// 	handleConnection(conn)
+// }
+
+// func startClient(ip, port string) {
+// 	addr := ip + ":" + port
+// 	conn, err := net.Dial("tcp", addr)
+// 	if err != nil {
+// 		fmt.Println("Error connecting:", err)
+// 		return
+// 	}
+// 	defer conn.Close()
+
+// 	fmt.Println("Connected to", addr)
+
+// 	handleConnection(conn)
+// }
+
+// func handleConnection(conn net.Conn) {
+// 	defer conn.Close()
+
+// 	// Goroutine to receive messages
+// 	go func() {
+// 		scanner := bufio.NewScanner(conn)
+// 		for scanner.Scan() {
+// 			fmt.Println("\nPeer says:", scanner.Text())
+// 			fmt.Print("You: ")
+// 		}
+// 	}()
+
+// 	// Main loop to send messages
+// 	reader := bufio.NewReader(os.Stdin)
+// 	for {
+// 		fmt.Print("You: ")
+// 		text, _ := reader.ReadString('\n')
+// 		_, err := fmt.Fprint(conn, text)
+// 		if err != nil {
+// 			fmt.Println("Error sending:", err)
+// 			return
+// 		}
+// 	}
+// }
